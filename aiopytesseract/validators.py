@@ -1,8 +1,10 @@
 from pathlib import Path
+from shutil import which
 
 from aiopytesseract.constants import (
     OCR_ENGINE_MODES,
     PAGE_SEGMENTATION_MODES,
+    TESSERACT_CMD,
     TESSERACT_LANGUAGES,
 )
 from aiopytesseract.exceptions import (
@@ -10,6 +12,7 @@ from aiopytesseract.exceptions import (
     NoSuchFileException,
     OEMInvalidException,
     PSMInvalidException,
+    TesseractExecutableNotFoundException,
 )
 
 
@@ -25,7 +28,7 @@ async def oem_is_valid(oem: int) -> None:
 
 async def file_exists(file_path: str) -> None:
     if not Path(file_path).exists():
-        raise NoSuchFileException(f"No such file: '{file_path}'")
+        raise NoSuchFileException(file_path)
 
 
 async def language_is_valid(language: str) -> None:
@@ -34,3 +37,8 @@ async def language_is_valid(language: str) -> None:
             raise LanguageInvalidException(
                 f"'{lang}' language is not among the supported by Tesseract."
             )
+
+
+async def tesseract_command_exists() -> None:
+    if which(TESSERACT_CMD) is None:
+        raise TesseractExecutableNotFoundException

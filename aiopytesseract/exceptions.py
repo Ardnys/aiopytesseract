@@ -22,6 +22,14 @@ class NoSuchFileException(TesseractError):
         super().__init__(message)
 
 
+class TesseractExecutableNotFoundException(TesseractError):
+    def __init__(self) -> None:
+        message = (
+            "Tesseract command is not found. Have you installed it or added to PATH?"
+        )
+        super().__init__(message)
+
+
 class LanguageInvalidException(TesseractError):
     def __init__(
         self, language: str, available_languages: list[str] | None = None

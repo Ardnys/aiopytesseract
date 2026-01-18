@@ -21,6 +21,7 @@ from aiopytesseract.validators import (
     language_is_valid,
     oem_is_valid,
     psm_is_valid,
+    tesseract_command_exists,
 )
 
 
@@ -30,6 +31,7 @@ async def execute_cmd(
     logger.debug(
         f"aiopytesseract command: '{TESSERACT_CMD} {shlex.join(shlex.split(cmd_args))}'"
     )
+    await tesseract_command_exists()
     proc = await asyncio.wait_for(
         asyncio.create_subprocess_exec(
             TESSERACT_CMD,
@@ -212,7 +214,9 @@ async def _build_cmd_args(
     output: str = "stdout",
     config: list[tuple[str, str]] | None = None,
 ) -> list[str]:
-    await asyncio.gather(psm_is_valid(psm), oem_is_valid(oem))
+    await asyncio.gather(
+        psm_is_valid(psm), oem_is_valid(oem), tesseract_command_exists()
+    )
     # OCR options must occur before any configfile.
     # for details type: tesseract --help-extra
 
