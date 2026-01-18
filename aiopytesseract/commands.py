@@ -55,14 +55,17 @@ async def get_languages(
     return await languages(config, encoding=encoding)
 
 
-async def tesseract_version(encoding: str = AIOPYTESSERACT_DEFAULT_ENCODING) -> str:
+async def tesseract_version(
+    encoding: str = AIOPYTESSERACT_DEFAULT_ENCODING,
+    timeout: float = AIOPYTESSERACT_DEFAULT_TIMEOUT,
+) -> str:
     """Tesseract version.
 
     :param encoding: decode bytes to string. (default: utf-8)
     """
     proc = await execute_cmd("--version")
-    data: bytes = await proc.stdout.readuntil()  # type: ignore
-    return data.decode(encoding).split()[1]
+    stdout, _ = await asyncio.wait_for(proc.communicate(), timeout=timeout)
+    return stdout.decode(encoding).split()[1]
 
 
 async def get_tesseract_version(encoding: str = AIOPYTESSERACT_DEFAULT_ENCODING) -> str:
